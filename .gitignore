@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# training artifacts (large; keep out of git)
+example-*/outputs/
+example-*/prepared/
+*.gguf
+*.safetensors
