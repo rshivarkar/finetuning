@@ -9,6 +9,7 @@ Learn LLM fine-tuning hands-on: concepts first, then a real QLoRA fine-tune of
 2. [Use cases](docs/02-use-cases.md) — when fine-tuning is the right tool (and when it isn't)
 3. [RunPod setup](docs/03-runpod-setup.md) — rent a GPU, get a pod running
 4. [Example 01: QLoRA](example-01-qlora/) — fine-tune Qwen2.5-3B to adopt a distinctive persona
+5. [Example 02: Text-to-SQL](example-02-text2sql/) — fine-tune Qwen2.5-Coder-3B on real data, with an execution-based eval comparing zero-shot vs. fine-tuned vs. frontier
 
 ## Quick start (on a RunPod pod)
 

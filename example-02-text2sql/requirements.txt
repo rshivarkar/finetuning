@@ -1,0 +1,4 @@
+# Install on a CUDA GPU machine (RunPod PyTorch template). Unsloth pulls in
+# compatible versions of transformers, peft, trl, bitsandbytes, accelerate.
+unsloth
+datasets
