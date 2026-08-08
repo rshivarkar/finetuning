@@ -14,6 +14,67 @@ the same held-out test set:
 | Frontier model + schema in context | $$ per call | strong |
 | **Qwen2.5-Coder-3B fine-tuned** | ~free (self-hosted) | the question: how close to frontier? |
 
+## Use case: when does fine-tuning actually help? (the 100-questions test)
+
+A fair challenge: *"I already know my 100 questions + schema + their SQL —
+where does fine-tuning help?"*
+
+**Honest answer: if users will only ever ask exactly those 100 questions,
+don't fine-tune — don't even use a model.** Match the incoming question to the
+nearest of your 100 (embedding similarity) and run its stored SQL. Cheaper,
+faster, 100% correct by construction.
+
+Fine-tuning earns its place the day someone asks **question #101**.
+
+Say your 100 pairs include:
+
+```
+"average salary in the hardware department"
+→ SELECT AVG(e.salary) FROM employee e JOIN department d
+  ON e.dept_id = d.dept_id WHERE d.dept_name = 'Hardware'
+
+"how many employees were hired after 2020"
+→ SELECT COUNT(*) FROM employee WHERE hire_date >= '2021-01-01'
+```
+
+Tomorrow a manager asks: *"average salary of software department people hired
+after 2020"* — in **none** of your 100.
+
+- **Lookup** retrieves the nearest stored question and returns hardware's
+  all-time average: a wrong answer delivered confidently. Retrieval can only
+  *repeat*, never *compose*.
+- **The fine-tuned model** never memorized 100 answers — it learned the
+  *patterns inside them* (how department filtering joins through `dept_id`,
+  how your data expresses hire dates, how filters combine) and composes SQL it
+  has never seen:
+
+```sql
+SELECT AVG(e.salary)
+FROM employee e
+JOIN department d ON e.dept_id = d.dept_id
+WHERE d.dept_name = 'Software'
+  AND e.hire_date >= '2021-01-01'
+```
+
+> **Retrieval repeats answers; fine-tuning learns the grammar that generates
+> them.** Your 100 pairs aren't the product — they're the textbook.
+
+Two footnotes:
+
+1. **100 pairs is thin for training.** It's a seed: have a frontier model
+   paraphrase each question ~10 ways and vary the literals/filters, verify
+   every generated SQL by executing it, and your 100 becomes ~1,500. Then
+   fine-tune.
+2. **The mature system does both.** Near-exact match to a known-good pair →
+   return the stored SQL (free, guaranteed). Novel questions → the model.
+   Your curated pairs then do triple duty: lookup cache, training seed, eval set.
+
+So fine-tuning is beneficial when questions are **open-ended variations on
+known patterns** (real users paraphrase, combine filters, invent question
+#101 daily) — and unnecessary when the question set is truly closed, low
+volume, or a frontier model with schema-in-context already meets your cost,
+latency, and privacy constraints.
+
 ## The dataset
 
 [`b-mc2/sql-create-context`](https://huggingface.co/datasets/b-mc2/sql-create-context)
